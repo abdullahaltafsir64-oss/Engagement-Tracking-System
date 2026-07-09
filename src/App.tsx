@@ -196,69 +196,6 @@ export default function App() {
     setEditingId(null);
   };
 
-  // Backups export / import
-  const handleExportBackup = () => {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      members,
-      phases,
-      tasks,
-      meetings,
-      logs,
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    const todayStr = new Date().toISOString().slice(0, 10);
-    a.download = `aog-hub-backup-${todayStr}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    triggerToast("Backup JSON downloaded");
-  };
-
-  const handleImportBackup = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const rawResult = e.target?.result;
-        if (typeof rawResult !== "string") return;
-        const data = JSON.parse(rawResult);
-        if (!data.tasks || !data.members || !data.meetings || !data.logs) {
-          throw new Error("Invalid schema");
-        }
-
-        if (
-          window.confirm(
-            "Import this backup? It will completely overwrite all tasks, meetings, and activity logs in this browser."
-          )
-        ) {
-          setMembers(data.members);
-          setPhases(data.phases || SEED_PHASES);
-          setTasks(data.tasks);
-          setMeetings(data.meetings);
-          setLogs(data.logs);
-
-          // Save parsed state
-          const payload: AppState = {
-            members: data.members,
-            phases: data.phases || SEED_PHASES,
-            tasks: data.tasks,
-            meetings: data.meetings,
-            logs: data.logs,
-          };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-          triggerToast("Backup imported successfully");
-        }
-      } catch (err) {
-        alert("Could not import this file. Ensure it is a valid backup exported from this App.");
-      }
-    };
-    reader.readAsText(file);
-  };
-
   // Toggle phase collapse helper
   const handleTogglePhase = (phaseId: number) => {
     setCollapsedPhases((prev) => ({
@@ -300,8 +237,6 @@ export default function App() {
           members={members}
           isOpen={mobileNavOpen}
           onCloseMobile={() => setMobileNavOpen(false)}
-          onExport={handleExportBackup}
-          onImport={handleImportBackup}
         />
 
         {/* Main Workspace Area */}

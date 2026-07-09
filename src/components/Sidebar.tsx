@@ -1,15 +1,13 @@
-import React, { useRef } from "react";
+import React from "react";
 import {
   LayoutDashboard,
   CheckSquare,
   CalendarRange,
   Video,
   Clock,
-  Users,
-  Download,
-  Upload
+  Users
 } from "lucide-react";
-import { Member, Phase, Task, Meeting, LogEntry } from "../types";
+import { Member, Task, Meeting, LogEntry } from "../types";
 
 interface SidebarProps {
   currentRoute: string;
@@ -20,8 +18,6 @@ interface SidebarProps {
   members: Member[];
   isOpen: boolean;
   onCloseMobile: () => void;
-  onExport: () => void;
-  onImport: (file: File) => void;
 }
 
 export default function Sidebar({
@@ -33,11 +29,7 @@ export default function Sidebar({
   members,
   isOpen,
   onCloseMobile,
-  onExport,
-  onImport,
 }: SidebarProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   const menuItems = [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard, count: null },
     { key: "tasks", label: "Task Board", icon: CheckSquare, count: tasks.length },
@@ -46,16 +38,6 @@ export default function Sidebar({
     { key: "logs", label: "Activity Log", icon: Clock, count: logs.length },
     { key: "team", label: "Team", icon: Users, count: members.length },
   ];
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      onImport(file);
-    }
-    if (e.target) {
-      e.target.value = ""; // Reset file input
-    }
-  };
 
   return (
     <>
@@ -68,7 +50,7 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 bg-ink text-paper p-[22px] flex flex-col gap-7 z-50 w-[240px] transform transition-transform duration-200 ease-in-out md:translate-x-0 md:static md:h-screen md:overflow-y-auto ${
+        className={`fixed inset-y-0 left-0 bg-ink text-paper p-[22px] flex flex-col gap-7 z-50 w-[240px] transform transition-transform duration-200 ease-in-out md:translate-x-0 md:sticky md:top-0 md:h-screen md:overflow-y-auto ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -125,29 +107,11 @@ export default function Sidebar({
         </div>
 
         {/* Footer controls */}
-        <div className="mt-auto pt-4 border-t border-white/10 flex flex-col gap-2.5">
-          <div className="font-mono text-[10.5px] text-white/50 flex items-center gap-1.5 px-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-spool shrink-0" /> Saved to this browser
+        <div className="mt-auto pt-4 border-t border-white/10 flex flex-col gap-2">
+          <div className="font-mono text-[10.5px] text-white/50 flex items-center gap-2 px-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-spool shrink-0 animate-pulse" />
+            <span>Local Database Active</span>
           </div>
-          <button
-            onClick={onExport}
-            className="flex items-center gap-2 p-2.5 bg-white/5 border border-white/12 rounded-[3px] text-white/80 hover:bg-white/12 hover:text-paper text-xs font-semibold w-full transition-colors"
-          >
-            <Download size={13} /> Export backup (.json)
-          </button>
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 p-2.5 bg-white/5 border border-white/12 rounded-[3px] text-white/80 hover:bg-white/12 hover:text-paper text-xs font-semibold w-full transition-colors"
-          >
-            <Upload size={13} /> Import backup
-          </button>
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleFileChange}
-            accept=".json"
-            className="hidden"
-          />
         </div>
       </aside>
     </>
